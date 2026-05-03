@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Khai báo file XML và ép bộ gõ chuẩn quốc tế UTF-8 để không bị lỗi font khi gõ tiếng Việt -->
+
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <!-- Phiên bản kiến trúc của POM, mặc định của Maven là 4.0.0, cấm sửa -->
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- THÔNG TIN NHÂN THÂN DỰ ÁN CỦA BẠN -->
+    <groupId>org.example</groupId>    <!-- Dòng họ (thường là tên miền công ty viết ngược) -->
+    <artifactId>bai5</artifactId>     <!-- Tên riêng của dự án/thư mục này -->
+    <version>1.0-SNAPSHOT</version>   <!-- Chữ SNAPSHOT báo hiệu dự án đang code dở, chưa đem bán -->
+
+    <!-- CÁC THÔNG SỐ KỸ THUẬT CƠ BẢN -->
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source> <!-- Ép gõ code theo chuẩn cú pháp Java 17 -->
+        <maven.compiler.target>17</maven.compiler.target> <!-- Ép khi dịch ra mã máy cũng phải là chuẩn Java 17 -->
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <!-- KHU VỰC THUÊ THƯ VIỆN (NGUYÊN VẬT LIỆU CODE) -->
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <version>5.9.2</version>
+            <!-- LỆNH QUAN TRỌNG: Thư viện này chỉ dùng nội bộ lúc chạy test, cấm mang theo khi đóng gói app đi bán -->
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <!-- KHU VỰC XÂY DỰNG & CẤU HÌNH THỢ THI CÔNG (PLUGINS) -->
+    <build>
+        <plugins>
+            <!-- THỢ 1: SUREFIRE (Thợ chạy Test) -->
+            <!-- Nhiệm vụ: Lùng sục mọi file có chữ 'Test' để chạy. Không có đội thợ này, test bị bỏ qua. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.0.0-M9</version>
+            </plugin>
+
+            <!-- THỢ 2: JACOCO (Thợ giám sát chất lượng Code Coverage) -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.11</version>
+
+                <executions>
+                    <!-- HỢP ĐỒNG 1: GẮN ĐIỆP VIÊN THEO DÕI -->
+                    <execution>
+                        <goals>
+                            <!-- Kích hoạt kỹ năng prepare-agent (gắn mắt xích vào code) TRƯỚC KHI test chạy -->
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+
+                    <!-- HỢP ĐỒNG 2: XUẤT BÁO CÁO WEB -->
+                    <execution>
+                        <id>report</id>
+                        <!-- Thời điểm (Phase): Kích hoạt báo cáo trong giai đoạn 'test' (sau khi Surefire chạy test xong) -->
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+
+                    <!-- HỢP ĐỒNG 3: THI HÀNH LUẬT THÉP 80% -->
+                    <execution>
+                        <id>jacoco-check</id>
+                        <!-- Thời điểm (Phase): Chờ đến tận lúc dự án lọt vào trạm thẩm định cuối cùng 'verify' mới làm -->
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element> <!-- Áp dụng luật tính % cho tổng thể toàn bộ dự án -->
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter> <!-- Máy ơi, hãy đếm theo số DÒNG CODE -->
+                                            <value>COVEREDRATIO</value> <!-- Tính tỷ lệ phần trăm đã đi qua -->
+                                            <minimum>0.80</minimum> <!-- Mức sàn 80%. Nhỏ hơn là tao đánh sập dự án ngay! -->
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,42 @@
+# CÁI NHÃN HIỂN THỊ: Ghi cho người đọc biết file này làm gì trên giao diện GitHub
+name: JaCoCo Coverage Check
+
+# CÔNG TẮC KÍCH HOẠT: Chỉ chạy con robot khi có người đẩy code mới hoặc đòi gộp code
+on: [push, pull_request]
+
+# DANH SÁCH CÔNG VIỆC: (Một file có thể có nhiều việc chạy song song)
+jobs:
+  # Tên ID của công việc đầu tiên (thích đặt là gì cũng được, thường gọi là build)
+  build:
+    # YÊU CẦU PHẦN CỨNG: Bật cho tao một cái máy ảo chạy hệ điều hành Ubuntu mới nhất
+    runs-on: ubuntu-latest
+
+    # BẮT ĐẦU VÀO VIỆC TRÊN MÁY ẢO: Chạy từ trên xuống dưới
+    steps:
+
+      # BƯỚC 1: Mượn lệnh của GitHub tải toàn bộ code từ kho của mày về cái máy ảo Ubuntu này
+      - name: Bước 1 - Tải code về máy
+        uses: actions/checkout@v4
+
+      # BƯỚC 2: Mượn lệnh cài môi trường để máy ảo có thể hiểu được ngôn ngữ Java
+      - name: Bước 2 - Cài đặt Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'       # Chọn Java bản số 17
+          distribution: 'temurin'  # Dùng bộ cài Java miễn phí tên là Temurin
+
+      # BƯỚC 3: QUAN TRỌNG NHẤT - TỰ GÕ LỆNH CHẠY.
+      # Tại sao lại là verify? Vì 'verify' ép Maven chạy qua trạm 'test' (xuất báo cáo)
+      # và chạy vào trạm 'verify' (kích hoạt hợp đồng 3: luật 80%). Nếu gõ 'mvn test', luật 80% sẽ bị bỏ qua.
+      - name: Bước 3 - Chạy Test và ép luật 80%
+        run: mvn clean verify
+
+      # BƯỚC 4: LƯU BẰNG CHỨNG LẠI. Vì máy ảo chạy xong là tự động bị GitHub phá hủy, bay màu hết dữ liệu.
+      - name: Bước 4 - Nén và tải báo cáo HTML ra ngoài
+        uses: actions/upload-artifact@v4
+
+        # LỆNH SINH TỬ: Kể cả bước 3 bị đánh sập (vì code phủ dưới 80%), MÀY VẪN PHẢI CHẠY bước gom file này cho tao!
+        if: always()
+        with:
+          name: jacoco-html-report       # Đặt tên cho cục file Zip lát nữa tao tải về
+          path: target/site/jacoco/      # Tọa độ thư mục trong máy ảo mà mạy phải bốc ra ngoài
